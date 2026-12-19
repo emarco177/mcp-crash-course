@@ -1,8 +1,6 @@
-from typing import List
+from mcp.server.mcpserver import MCPServer
 
-from mcp.server.fastmcp import FastMCP
-
-mcp = FastMCP("Weather")
+mcp = MCPServer("Weather")
 
 @mcp.tool()
 async def get_weather(location: str) -> str:
