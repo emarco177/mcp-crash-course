@@ -1,8 +1,6 @@
-from typing import List
+from mcp.server.mcpserver import MCPServer
 
-from mcp.server.fastmcp import FastMCP
-
-mcp = FastMCP("Weather")
+mcp = MCPServer("Weather")
 
 
 @mcp.tool()
