@@ -35,7 +35,7 @@ async def main():
         result = await agent.ainvoke(
             {"messages": [HumanMessage(content="What is the weather in San Francisco?")]}
         )
-        print(result["messages"][-1].content)
+        print(result["messages"][-1].text)
 
 
 if __name__ == "__main__":
