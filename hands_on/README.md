@@ -8,7 +8,7 @@ The complete solution is here. To code along from scratch, use a **working copy*
 
 Install [Deep Agents Code](https://docs.langchain.com/oss/deepagents/code/overview) separately. We used `uv tool install --python 3.14 deepagents-code`. Open an empty folder, start `dcode`, choose a model you can access and configure the provider privately. Leave the normal tools available. Reuse this question throughout the section.
 
-> In MCP’s Streamable HTTP transport, which HTTP method must the client use for JSON-RPC messages? Link the spec.
+> In MCP 2026-07-28, how does a Streamable HTTP client cancel a request? Quote and link the transports spec.
 
 Find a tool call that opened a page. Compare its URL with the citation in the answer. An agent may answer correctly from memory, consult a different source or ask for permission. Look at your own run.
 
@@ -26,7 +26,7 @@ for url in search_docs(query="transports"):
 
 guide = read_doc(url="https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http")
 for line in guide.splitlines():
-    if "use HTTP POST" in line:
+    if "Closing the SSE" in line:
         print(line)
 
 ```
@@ -66,7 +66,7 @@ Run `uv run 03_client.py`. When the program pauses, paste an exact address from 
 
 ```sh
 uv run python -u 03_client.py | tee page.txt
-grep 'use HTTP POST' page.txt
+grep 'Closing the SSE' page.txt
 ```
 
 The second command runs after you choose a page and the client exits. Inspect the saved Markdown if the wording changes.
@@ -145,4 +145,4 @@ In a fresh folder use this independent `.mcp.json`. You can skip deployment.
 {"mcpServers":{"mcpdocs":{"type":"http","url":"https://modelcontextprotocol.io/mcp"}}}
 ```
 
-Inspect `/mcp`. Ask dcode to use `search_model_context_protocol` for the opening question. Review the proposed call and avoid sending feedback. Compare the citation with [Sending Messages](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http#sending-messages). The client must use HTTP POST.
+Inspect `/mcp`. Ask dcode to use `search_model_context_protocol` for the opening question. Review the proposed call and avoid sending feedback. Compare the citation with [Cancellation](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http#cancellation). We close the response stream.

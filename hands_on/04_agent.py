@@ -42,9 +42,8 @@ async def ask_docs(server_address):
                     {
                         "role": "user",
                         "content": (
-                            "In MCP’s Streamable HTTP transport, which HTTP "
-                            "method must the client use for JSON-RPC messages? "
-                            "Link the spec."
+                            "In MCP 2026-07-28, how does a Streamable HTTP client "
+                            "cancel a request? Quote and link the transports spec."
                         ),
                     }
                 ]
