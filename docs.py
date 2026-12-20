@@ -4,6 +4,7 @@ import re
 from pathlib import Path
 
 import httpx
+from fastmcp import FastMCP
 
 DOCS_URL = "https://modelcontextprotocol.io/llms-full.txt"
 CACHE_FILE = Path(__file__).with_name(name="llms-full.txt")
@@ -42,3 +43,11 @@ async def search_docs(query: str) -> list[str]:
 async def read_doc(url: str) -> str:
     """Read a page using an exact URL returned by search_docs."""
     return docs.get(url, "Page not found.")
+
+
+server = FastMCP(name="mydocs")
+server.tool(name_or_fn=search_docs)
+server.tool(name_or_fn=read_doc)
+
+if __name__ == "__main__":
+    server.run(transport="stdio")
