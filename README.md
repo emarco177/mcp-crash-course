@@ -1,25 +1,16 @@
-# MCP Quickstart examples
+# MCP quickstart · final code
 
-To write the functions and build the server yourself, start on [project/mcp-docs-lab-setup](https://github.com/emarco177/mcp-crash-course/tree/project/mcp-docs-lab-setup). Keep your edits in that checkout.
+Keep working in your [setup clone](https://github.com/emarco177/mcp-crash-course/tree/project/mcp-docs-lab-setup). Compare a file here or copy it into that folder when you need it. All paths start at the repository root.
 
-For MCP Inspector and the rest of the videos, clone the finished examples alongside your starter checkout. Start from the directory that contains `mcp-crash-course`.
+| Lesson | Files |
+| --- | --- |
+| Setup | `.python-version` selects Python 3.12. `pyproject.toml` lists dependencies and `uv.lock` pins them. Run `uv sync --locked`. `.gitignore` keeps local settings, secrets and generated files out of Git. |
+| Python functions | `docs.py` loads the MCP documentation and defines `search_docs` and `read_doc`. |
+| FastMCP server and MCP Inspector | The rest of `docs.py` registers the tools and starts the server. Inspector tests it. |
+| Connect to dcode | Copy `.mcp.json.example` to `.mcp.json` to launch the server with uv. |
+| Python client | `03_client.py` calls the tools and asks you to choose a URL. |
+| LangChain agent | `04_agent.py` lets a model choose tools. Copy `.env.example` to `.env` and add your own key privately. Model calls may cost money. |
+| Two servers | `links.py` extracts hostnames. `05_agent_multi_client.py` connects to both local servers. |
+| Streamable HTTP | `06_mixed.py` uses HTTP for docs and stdio for links. As an extra example, `07_shared_clients.py` runs two clients against one HTTP server. |
 
-```sh
-git clone -b project/mcp-docs-lab https://github.com/emarco177/mcp-crash-course.git mcp-finished
-cd mcp-finished/hands_on
-uv sync --locked
-```
-
-## Which file should I open?
-
-| Task | Open in `hands_on` | What changes |
-| --- | --- | --- |
-| Functions, server and Inspector | [docs.py](hands_on/docs.py) | Compare your functions and server with the completed version. Test it in Inspector. |
-| Connect to dcode | [.mcp.json.example](hands_on/.mcp.json.example) | Give Deep Agents Code the command to start the docs server. |
-| Python client | [03_client.py](hands_on/03_client.py) | Choose a page and call the tools yourself. |
-| LangChain agent | [04_agent.py](hands_on/04_agent.py) | Let a LangChain agent choose tools from one server. |
-| Two servers | [05_agent_multi_client.py](hands_on/05_agent_multi_client.py) and [links.py](hands_on/links.py) | Connect the agent to two local servers over stdio. |
-| Streamable HTTP | [06_mixed.py](hands_on/06_mixed.py) | Connect to the docs server over HTTP and keep the links server on stdio. |
-| Shared server | [07_shared_clients.py](hands_on/07_shared_clients.py) | Run two Python clients against the same HTTP server. |
-
-Follow the [run instructions](hands_on/README.md#08--mix-http-and-stdio) to start the server and run both examples.
+For the HTTP examples, start `uv run fastmcp run docs.py --transport http --host 127.0.0.1 --port 8000` in a separate terminal at the repository root.

@@ -1,4 +1,4 @@
-"""Lecture 07. Run from hands_on with uv run 04_agent.py."""
+"""Run the LangChain agent from the repository root with uv run 04_agent.py."""
 
 import asyncio
 from pathlib import Path
