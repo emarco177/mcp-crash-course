@@ -1,21 +1,16 @@
-# MCP Quickstart setup
+# MCP quickstart
 
-Start here for Python functions and the FastMCP server.
+Clone once. Stay in this folder for the whole section.
 
 ```sh
 git clone -b project/mcp-docs-lab-setup https://github.com/emarco177/mcp-crash-course.git
-cd mcp-crash-course/lesson02_starter
+cd mcp-crash-course
 uv sync --locked
 ```
 
-Open `lesson02_starter` in your editor. In `docs.py`, write your functions below `docs = load_docs()`. The first import downloads the MCP documentation.
+Open `docs.py` and add your two functions below `docs = load_docs()`. The first run downloads the documentation. The project requires Python 3.11 or newer and selects 3.12.
 
-## From MCP Inspector onward
+- For dcode, copy `.mcp.json.example` to `.mcp.json`.
+- For the agent, copy `.env.example` to `.env` and add your API key privately. Model calls may cost money.
 
-The finished files are in [hands_on on project/mcp-docs-lab](https://github.com/emarco177/mcp-crash-course/tree/project/mcp-docs-lab/hands_on). Keep your work here. In a new terminal in the parent directory of `mcp-crash-course`, run
-
-```sh
-git clone -b project/mcp-docs-lab https://github.com/emarco177/mcp-crash-course.git mcp-finished
-cd mcp-finished/hands_on
-uv sync --locked
-```
+[Compare with the final code](https://github.com/emarco177/mcp-crash-course/tree/project/mcp-docs-lab) at any time. You can copy individual files into this folder without switching branches.
