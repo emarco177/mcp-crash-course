@@ -32,3 +32,13 @@ def load_docs() -> dict[str, str]:
 
 
 docs = load_docs()
+
+
+async def search_docs(query: str) -> list[str]:
+    """Find URLs by keyword or path, such as 'transports'."""
+    return [url for url in docs if query.lower() in url.lower()]
+
+
+async def read_doc(url: str) -> str:
+    """Read a page using an exact URL returned by search_docs."""
+    return docs.get(url, "Page not found.")
