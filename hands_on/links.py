@@ -8,7 +8,7 @@ server = FastMCP(name="links")
 
 
 @server.tool()
-def host(url: str) -> str:
+async def host(url: str) -> str:
     """Return the hostname of an absolute documentation URL."""
     hostname = urlsplit(url=url).hostname
     if not hostname:

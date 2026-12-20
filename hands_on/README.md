@@ -16,15 +16,16 @@ Find a tool call that opened a page. Compare its URL with the citation in the an
 
 If you used the LangChain dataset in this directory, remove the old generated `llms-full.txt` before starting. The supplied loader in `docs.py` downloads [the MCP Markdown export](https://modelcontextprotocol.io/llms-full.txt). It builds a dictionary keyed by the source URL of each page. The first run saves `llms-full.txt` beside the script. To refresh, stop the server, remove that local cache file, and rerun. The export can change or omit pages.
 
-Write `search_docs(query)` and `read_doc(url)`. Open `uv run python` in the project folder. Run the following lines in the interpreter. Leave a blank line after each loop.
+Use `async def` for `search_docs(query)` and `read_doc(url)`. Open `uv run python` in the project folder. Run the following lines in the interpreter. Leave a blank line after each loop.
 
 ```python
+import asyncio
 from docs import search_docs, read_doc
 
-for url in search_docs(query="transports"):
+for url in asyncio.run(search_docs(query="transports")):
     print(url)
 
-guide = read_doc(url="https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http")
+guide = asyncio.run(read_doc(url="https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http"))
 for line in guide.splitlines():
     if "Closing the SSE" in line:
         print(line)
