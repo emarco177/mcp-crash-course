@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "mydocs": {
+      "type": "stdio",
+      "command": "uv",
+      "args": ["run", "docs.py"]
+    }
+  }
+}
