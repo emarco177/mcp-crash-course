@@ -17,8 +17,8 @@ async def search(query: str) -> str:
 
 async def main():
     pages = await asyncio.gather(
-        search(query="python/langchain/mcp/index"),
-        search(query="python/langchain/tools"),
+        search(query="transports/streamable-http"),
+        search(query="transports/stdio"),
     )
     print(*pages, sep="\n")
 

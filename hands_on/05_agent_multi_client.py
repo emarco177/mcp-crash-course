@@ -38,8 +38,8 @@ async def main():
                     {
                         "role": "user",
                         "content": (
-                            "Use guide_search_docs to find the Python MCP overview "
-                            "with the query 'python/langchain/mcp/index'. "
+                            "Use guide_search_docs to find the Streamable HTTP spec "
+                            "with the query 'transports/streamable-http'. "
                             "Pass the URL it returns to links_host. "
                             "Give me the URL and the hostname."
                         ),

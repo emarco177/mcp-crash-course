@@ -1,11 +1,11 @@
-"""Two tools backed by a local copy of LangChain's documentation."""
+"""Two tools backed by a local copy of the MCP documentation."""
 
 import re
 from pathlib import Path
 
 import httpx
 
-DOCS_URL = "https://docs.langchain.com/llms-full.txt"
+DOCS_URL = "https://modelcontextprotocol.io/llms-full.txt"
 CACHE_FILE = Path(__file__).with_name(name="llms-full.txt")
 DOWNLOAD_TIMEOUT_SECONDS = 60
 
@@ -35,7 +35,7 @@ docs = load_docs()
 
 
 def search_docs(query: str) -> list[str]:
-    """Find URLs by keyword or path, such as 'python/langchain/mcp'."""
+    """Find URLs by keyword or path, such as 'transports'."""
     return [url for url in docs if query.lower() in url.lower()]
 
 

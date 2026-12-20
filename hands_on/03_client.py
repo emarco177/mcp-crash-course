@@ -15,7 +15,7 @@ async def main():
             print(tool.name)
 
         search_result = await client.call_tool(
-            name="search_docs", arguments={"query": "python/langchain/mcp"}
+            name="search_docs", arguments={"query": "transports"}
         )
         for url in search_result.data:
             print(url)

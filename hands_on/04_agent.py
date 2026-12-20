@@ -30,7 +30,11 @@ async def ask_docs(server_address):
         agent = create_agent(
             model=model,
             tools=tools,
-            system_prompt="Check the official documentation before answering.",
+            system_prompt=(
+                "Check the official documentation before answering. "
+                "Search for 'transports', then read the matching "
+                "specification page from the results."
+            ),
         )
         result = await agent.ainvoke(
             input={
@@ -38,8 +42,9 @@ async def ask_docs(server_address):
                     {
                         "role": "user",
                         "content": (
-                            "Which import lets create_agent use MCP tools with "
-                            "LangChain's built-in Python integration? Link the guide."
+                            "In MCP’s Streamable HTTP transport, which HTTP "
+                            "method must the client use for JSON-RPC messages? "
+                            "Link the spec."
                         ),
                     }
                 ]
