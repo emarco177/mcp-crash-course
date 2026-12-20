@@ -1,7 +1,5 @@
-# Lesson 02 starter
+# Python functions
 
-Open this folder in the terminal. Run `uv sync --locked`. The download starts when you first import docs.py. Use this file for both lessons 02 and 03.
+Run `uv sync --locked` here. Open `docs.py` and keep the loader. Write `async def search_docs(query)` and `async def read_doc(url)` below it. Try the [interpreter examples](https://github.com/emarco177/mcp-crash-course/blob/project/mcp-docs-lab/hands_on/README.md).
 
-Write search_docs and read_doc below the loader. Test them in the Python interpreter with the steps in the main hands_on README. In lesson 03, add the FastMCP import and register your two functions at the end of the same file.
-
-For the following lessons, open the hands_on folder and run `uv sync --locked` there. That folder contains the complete solution, including the client, agent, hosting examples and configuration template.
+Keep working in this folder for the FastMCP server. The editor in that video calls its working folder `register`. You can leave yours named `lesson02_starter`. For Inspector and the remaining examples, follow the [second clone instructions](../README.md).

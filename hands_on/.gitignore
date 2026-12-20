@@ -1,7 +1,0 @@
-.env
-.venv/
-.mcp.json
-__pycache__/
-
-llms-full.txt
-page.txt
