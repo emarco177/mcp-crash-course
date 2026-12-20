@@ -2,7 +2,7 @@
 
 Open this folder in a terminal. Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and run `uv sync --locked`. The project selects Python 3.12. The first documentation lookup needs internet access. The model and hosted examples also need internet access. Model calls may incur charges.
 
-The complete solution is here. To code along from scratch, use a **working copy**. For lesson 02, remove the FastMCP import and everything below `docs = load_docs()` in that copy of `docs.py`. Keep the loader. In lesson 03 add the import back and register both tools at the bottom of that same file. The branch includes a starting copy in `lesson02_starter`.
+To build the server yourself, open [lesson02_starter on the setup branch](https://github.com/emarco177/mcp-crash-course/tree/project/mcp-docs-lab-setup/lesson02_starter). Return to this folder for Inspector and the later examples. The numbers below refer to the exercises.
 
 ## 01 · Ask the question before adding MCP
 
