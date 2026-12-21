@@ -29,7 +29,7 @@ Here are the topics currently available:
 *   `project/mcp-docs-lab`: The MCP quickstart. Build a FastMCP server that searches the MCP docs, test it with MCP Inspector, write a Python client, connect a LangChain agent, and serve it over Streamable HTTP. One commit per lesson, with a `quickstart-*` tag for each.
 *   `project/remote-mcp-auth`: Add sign-in to a remote MCP server with Auth0 and Cloudflare Workers, over Streamable HTTP. One commit per lesson, with an `auth-*` tag for each.
 *   `project/docker-mcp`: Understand how to containerize your MCP applications using Docker.
-*   `project/prompts`: Learn how to implement and work with MCP Prompts, featuring FastMCP 2.0.
+*   `project/prompts`: Learn how to implement and work with MCP Prompts, using FastMCP.
 
 *More topics might be added, so keep an eye out!*
 
