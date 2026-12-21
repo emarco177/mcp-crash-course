@@ -50,3 +50,57 @@ Approve only a client and destination you recognize. Each side has its own code,
 5. Run `read-billing` the same way. Expect `insufficient_scope`. In **Protocol**, expand the `tools/call` response to see `"isError": true`. The API returned 403 and the tool reported the refusal.
 6. In Auth0, grant `read:billing` to the same user. Retry `read-billing` in the same Inspector session before the token expires. Expect the same refusal. Changing permissions doesn't update a token already issued.
 7. Choose **Clear OAuth** and confirm. Reconnect, check the consent page, approve and sign in again as the same user. Run `read-billing` again. The new grant lets you see a balance of **USD 12**.
+
+## Deploy to your free Workers account
+
+1. Copy `api.jsonc` to `api.local.jsonc` and `mcp.jsonc` to `mcp.local.jsonc`. Fill in the Auth0 settings. Check both Worker names in Cloudflare. Use unused names for a new lab or verify that the existing Workers belong to this lab. Create or reuse a dedicated KV namespace and set its `id` on the `OAUTH_KV` binding in `mcp.local.jsonc`.
+2. In the same terminal you'll use for deployment, replace the example hostnames below with your own. `API_URL` is the HTTPS API origin without a trailing slash. `MCP_URL` is the full HTTPS endpoint including `/mcp`.
+
+   ```sh
+   API_URL="https://todos-api.YOUR-SUBDOMAIN.workers.dev"
+   MCP_URL="https://todos-mcp.YOUR-SUBDOMAIN.workers.dev/mcp"
+   ```
+
+   In `mcp.local.jsonc`, set `API_BASE_URL` to the value of `API_URL` and `MCP_ORIGIN` to the value of `MCP_URL` without `/mcp`. In Auth0, allow that MCP origin followed by `/callback`.
+3. If needed, run `npx wrangler login` and authorize Wrangler in your browser. Confirm you're using the intended Cloudflare account. Deploy the API and check that Wrangler reports the expected origin.
+
+   ```sh
+   npx wrangler deploy -c api.local.jsonc
+   curl -i "$API_URL/me"
+   ```
+
+   Expect **401 Unauthorized** with a Bearer challenge. The public API is reachable and requires a token.
+4. Choose one deployment path for the MCP Worker.
+
+   **Existing Worker** — Deploy, then enter your existing Auth0 application secret at Wrangler's hidden prompt. Keep the secret private because it authenticates the application to Auth0.
+
+   ```sh
+   npx wrangler deploy -c mcp.local.jsonc
+   npx wrangler secret put AUTH0_CLIENT_SECRET -c mcp.local.jsonc
+   ```
+
+   Expect Wrangler to confirm the deployment and the secret upload.
+
+   **New Worker requiring its first secret** — Put only `AUTH0_CLIENT_SECRET` and its value in your private `.dev.vars` file. Deploy with the secret in one command.
+
+   ```sh
+   npx wrangler deploy -c mcp.local.jsonc --secrets-file .dev.vars
+   ```
+
+   Check that the deployed origin matches `MCP_ORIGIN`.
+5. Check discovery before signing in.
+
+   ```sh
+   node discovery.mjs "$MCP_URL"
+   ```
+
+   Look for the 401 challenge, the full resource URL ending in `/mcp`, the MCP origin as issuer and PKCE `S256`.
+6. If you completed the local test, remove `read:billing` from the lab user in Auth0 so only `read:todos` remains. Stop the local Inspector process and start Inspector against the public endpoint.
+
+   ```sh
+   npm run inspect -- --web --transport http --server-url "$MCP_URL"
+   ```
+
+   Repeat steps 3–7 of [Try the tools](#try-the-tools) with a fresh sign-in. Expect **Book a train**, then a billing refusal both before and immediately after granting `read:billing` in the same session. After **Clear OAuth** and a new sign-in, expect **USD 12**.
+
+Keep callback queries, cookies, bearer tokens and raw logs private. Keep observability disabled for this lab. Before broader use, restrict client onboarding, rate-limit registration, review access policies and implement revocation and expiry handling for both credentials.
