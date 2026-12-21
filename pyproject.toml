@@ -6,5 +6,5 @@ readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "aiohttp>=3.11.14",
-    "mcp[cli]>=1.6.0",
+    "mcp[cli]>=2.0.0",
 ]
