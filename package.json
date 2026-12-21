@@ -1,0 +1,24 @@
+{
+  "name": "todos-mcp",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "api": "wrangler dev -c api.jsonc --port 8788 --inspector-port 9231 --log-level error",
+    "mcp": "wrangler dev -c mcp.jsonc --port 8787 --inspector-port 9232 --log-level error",
+    "check": "tsc",
+    "inspect": "mcp-inspector"
+  },
+  "dependencies": {
+    "@cloudflare/workers-oauth-provider": "1.5.0",
+    "agents": "0.37.1",
+    "hono": "5.0.4",
+    "jose": "6.3.1",
+    "@modelcontextprotocol/server": "2.4.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261217.1",
+    "@modelcontextprotocol/inspector": "2.20.0",
+    "typescript": "7.1.2",
+    "wrangler": "4.176.0"
+  }
+}
