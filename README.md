@@ -38,3 +38,16 @@ Approve only a client and destination you recognize. Each side has its own code,
 ## Try the tools
 
 Run `npm run check`. Start Inspector with `npm run inspect -- --cli http://localhost:8787/mcp --transport http --method tools/list`. Keep its private output off screen. Follow the browser prompt. Repeat the command with `--method tools/call --tool-name list-todos` in place of `--method tools/list`. Try who-am-i privately and read-billing. Expect an insufficient_scope tool error for billing. Grant the same user read:billing, repeat with `--relogin`, and check the USD balance. The API's 403 is inside a tool result at the client boundary.
+
+## Deploy to your free Workers account
+
+Confirm both Worker names are unused. Pick fresh names on any collision. In the dashboard create a dedicated KV namespace, then put its ID in the OAUTH_KV entry in your private MCP config. Make private copies named api.local.jsonc and mcp.local.jsonc. Fill in Auth0 values there. Set API_BASE_URL to the deployed API origin and MCP_ORIGIN to the deployed MCP origin, both HTTPS without trailing slashes. Add the exact /callback in Auth0. Keep .dev.vars limited to AUTH0_CLIENT_SECRET. Run privately.
+
+```sh
+npx wrangler login
+npx wrangler deploy -c api.local.jsonc
+npx wrangler deploy -c mcp.local.jsonc --secrets-file .dev.vars
+node discovery.mjs https://todos-mcp.YOUR-SUBDOMAIN.workers.dev/mcp
+```
+
+Use the resulting address in Inspector. Repeat the permission experiment with a fresh login at each boundary. Never expose callback queries, cookies, bearer values, or raw logs. Keep observability disabled for this lab. Before broader use, restrict client onboarding, rate-limit registration, review access policies and implement revocation and expiry handling for both credentials.
