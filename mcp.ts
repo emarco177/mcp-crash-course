@@ -1,4 +1,4 @@
-import { AuthorizationError, OAuthProvider, insufficientScope, type OAuthHelpers, type OAuthResourceContext } from '@cloudflare/workers-oauth-provider'
+import { authorizationErrorRedirect, AuthorizationError, OAuthProvider, insufficientScope, type OAuthHelpers, type OAuthResourceContext } from '@cloudflare/workers-oauth-provider'
 import { page } from './consent'
 import { Hono } from 'hono'
 import { env } from 'cloudflare:workers'
@@ -38,7 +38,53 @@ login.post('/authorize', async c => {
     return new Response(null, { status: 302, headers: denied.headers })
   }
   const approved = await oauth.approveConsent(c.req.raw, handle)
-  return c.text('Sign-in pending', 501)
+  const verifier = crypto.randomUUID() + crypto.randomUUID()
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))
+  const challenge = btoa(String.fromCharCode(...new Uint8Array(digest)))
+    .replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '')
+  const { state, headers } = await oauth.beginUpstream(approved.request, {
+    headers: approved.headers, data: { verifier }
+  })
+  const url = new URL('https://' + c.env.AUTH0_DOMAIN + '/authorize')
+  url.search = new URLSearchParams({
+    client_id: c.env.AUTH0_CLIENT_ID, response_type: 'code',
+    redirect_uri: origin + '/callback', audience: c.env.AUTH0_AUDIENCE,
+    scope: 'read:todos read:billing', state,
+    code_challenge: challenge, code_challenge_method: 'S256'
+  }).toString()
+  headers.set('Location', url.href)
+  return new Response(null, { status: 302, headers })
+})
+
+login.get('/callback', async c => {
+  const oauth = c.env.OAUTH_PROVIDER
+  const { request, data, headers } = await oauth.finishUpstream<{ verifier: string }>(c.req.raw)
+  const code = c.req.query('code')
+  if (!code || c.req.query('error')) {
+    headers.set('Location', authorizationErrorRedirect(request, 'access_denied'))
+    return new Response(null, { status: 302, headers })
+  }
+  const response = await fetch('https://' + c.env.AUTH0_DOMAIN + '/oauth/token', {
+    method: 'POST', redirect: 'manual',
+    body: new URLSearchParams({
+      grant_type: 'authorization_code', code, code_verifier: data.verifier,
+      redirect_uri: origin + '/callback', client_id: c.env.AUTH0_CLIENT_ID,
+      client_secret: c.env.AUTH0_CLIENT_SECRET
+    })
+  })
+  if (!response.ok) return c.text('Code exchange failed', 502)
+  const { access_token } = await response.json<{ access_token: string }>()
+  const identity = await fetch(c.env.API_BASE_URL + '/me', {
+    redirect: 'manual', headers: { Authorization: 'Bearer ' + access_token }
+  })
+  if (!identity.ok) return c.text('Identity check failed', 502)
+  const { subject } = await identity.json<{ subject: string }>()
+  const { redirectTo } = await oauth.completeAuthorization({
+    request, userId: subject, metadata: {}, scope: [scope],
+    props: { apiToken: access_token }
+  })
+  headers.set('Location', redirectTo)
+  return new Response(null, { status: 302, headers })
 })
 
 login.onError((error, c) => error instanceof AuthorizationError

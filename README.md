@@ -30,3 +30,7 @@ curl http://localhost:8787/.well-known/oauth-authorization-server
 ```
 
 Read the challenge first. Follow its metadata pointer and check the issuer. Prefer preconfigured registration, then a client ID metadata document. Dynamic registration at /register is a compatibility fallback. Send the complete /mcp resource in both authorization and token requests. The single-resource library can infer a missing value. It rejects a different target.
+
+## Sign in
+
+Approve only a client and destination you recognize. Each side has its own code, state and S256 proof. Auth0 sends the browser to /callback. The API verifies the Auth0 access token at /me before the provider issues the client a separate code. No refresh flow in this exercise. Sign in again after ten minutes or if the API credential expires earlier.
