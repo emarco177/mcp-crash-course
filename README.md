@@ -4,7 +4,7 @@ Start with an empty directory and Node 22.23 or newer. Run `npm init -y` and use
 
 Draw two arrows. Your client calls Todos MCP at /mcp with a Worker-issued credential. The tools call todos-api with a different credential issued by Auth0. The first arrow uses Streamable HTTP. The second arrow uses ordinary JSON requests.
 
-Never commit local values. Keep the browser's developer tools and credential screens out of recordings.
+Never commit local values. Keep credentials private.
 
 ## Auth0
 
@@ -34,3 +34,19 @@ Read the challenge first. Follow its metadata pointer and check the issuer. Pref
 ## Sign in
 
 Approve only a client and destination you recognize. Each side has its own code, state and S256 proof. Auth0 sends the browser to /callback. The API verifies the Auth0 access token at /me before the provider issues the client a separate code. No refresh flow in this exercise. Sign in again after ten minutes or if the API credential expires earlier.
+
+## Try the tools
+
+1. Start with a lab user who has only `read:todos`. Leave both local Workers running. In a third terminal, run `npm run check`. TypeScript should return to the prompt without errors.
+2. Launch Inspector and keep it running for the whole test.
+
+   ```sh
+   npm run inspect -- --web --transport http --server-url http://localhost:8787/mcp
+   ```
+
+   Open the startup address in your browser if it doesn't open automatically. Keep that address private because it contains a session token.
+3. Turn on the **Streamable HTTP** connection. On the Todos MCP consent page, check that the client is Inspector and the destination is its loopback address. Approve the request and sign in as the lab user.
+4. Open **Tools**. You should see `list-todos`, `read-billing` and `who-am-i`. Select `list-todos` and choose **Execute Tool**. Look for **Book a train**.
+5. Run `read-billing` the same way. Expect `insufficient_scope`. In **Protocol**, expand the `tools/call` response to see `"isError": true`. The API returned 403 and the tool reported the refusal.
+6. In Auth0, grant `read:billing` to the same user. Retry `read-billing` in the same Inspector session before the token expires. Expect the same refusal. Changing permissions doesn't update a token already issued.
+7. Choose **Clear OAuth** and confirm. Reconnect, check the consent page, approve and sign in again as the same user. Run `read-billing` again. The new grant lets you see a balance of **USD 12**.
