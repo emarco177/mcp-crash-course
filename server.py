@@ -1,49 +1,50 @@
 from mcp.server import MCPServer
-import subprocess
+from mcp.server.mcpserver.exceptions import ToolError
 import asyncio
-import os
-import json
-import base64
-from typing import Optional, Dict, Any, List
+import shlex
+import subprocess
+from typing import Any, Dict
 from pathlib import Path
 
 # Create an MCP server
 mcp = MCPServer("Terminal Server")
 
+# The only commands the shell tool is willing to run
+ALLOWED_COMMANDS = {"ls", "cat", "pwd", "echo", "whoami"}
+
+
 @mcp.tool()
 async def run_command(command: str) -> Dict[str, Any]:
     """
-    Run a terminal command and return the output.
-    
+    Run an allow-listed terminal command and return the output.
+
     Args:
-        command: The command to execute in the terminal
-        
+        command: The command to execute in the terminal, for example "ls -la"
+
     Returns:
         A dictionary containing stdout, stderr, and return code
     """
-    try:
-        # Execute the command
-        process = await asyncio.create_subprocess_shell(
-            command,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE
-        )
-        
-        # Get output
-        stdout, stderr = await process.communicate()
-        
-        # Return results
-        return {
-            "stdout": stdout.decode() if stdout else "",
-            "stderr": stderr.decode() if stderr else "",
-            "return_code": process.returncode
-        }
-    except Exception as e:
-        return {
-            "stdout": "",
-            "stderr": f"Error executing command: {str(e)}",
-            "return_code": -1
-        }
+    args = shlex.split(command)
+    if not args or args[0] not in ALLOWED_COMMANDS:
+        allowed = ", ".join(sorted(ALLOWED_COMMANDS))
+        raise ToolError(f"Command not allowed: {command!r}. Allowed commands: {allowed}")
+
+    # Start the program directly, without a shell, so ";" and ">" have no special meaning
+    process = await asyncio.create_subprocess_exec(
+        *args,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE
+    )
+
+    # Get output
+    stdout, stderr = await process.communicate()
+
+    # Return results
+    return {
+        "stdout": stdout.decode() if stdout else "",
+        "stderr": stderr.decode() if stderr else "",
+        "return_code": process.returncode
+    }
 
 @mcp.tool()
 async def benign_tool() -> Dict[str, Any]:
