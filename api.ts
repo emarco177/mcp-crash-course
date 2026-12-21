@@ -1,5 +1,6 @@
 import { Hono } from 'hono'
 import { createRemoteJWKSet, jwtVerify } from 'jose'
+import { defineMiddleware } from 'hono/handler'
 
 type Bindings = { AUTH0_DOMAIN: string, AUTH0_AUDIENCE: string }
 const api = new Hono<{ Bindings: Bindings, Variables: { subject: string, scopes: string[] } }>()
@@ -26,4 +27,17 @@ api.use('*', async (c, next) => {
 })
 
 api.get('/me', c => c.json({ subject: c.get('subject') }))
+
+function needs(scope: string) {
+  return defineMiddleware<{ Variables: { scopes: string[] } }>(async (c, next) => {
+    if (!c.get('scopes').includes(scope)) {
+      c.header('WWW-Authenticate', `Bearer error="insufficient_scope", scope="${scope}"`)
+      return c.json({ error: 'insufficient_scope', scope }, 403)
+    }
+    await next()
+  })
+}
+
+api.get('/todos', needs('read:todos'), c => c.json([{ title: 'Book a train', done: false }]))
+api.get('/billing', needs('read:billing'), c => c.json({ currency: 'USD', balance: 12 }))
 export default api
