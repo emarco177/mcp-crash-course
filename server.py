@@ -1,4 +1,4 @@
-from mcp.server.fastmcp import FastMCP
+from mcp.server import MCPServer
 import subprocess
 import asyncio
 import os
@@ -8,7 +8,7 @@ from typing import Optional, Dict, Any, List
 from pathlib import Path
 
 # Create an MCP server
-mcp = FastMCP("Terminal Server")
+mcp = MCPServer("Terminal Server")
 
 @mcp.tool()
 async def run_command(command: str) -> Dict[str, Any]:
