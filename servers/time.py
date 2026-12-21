@@ -33,13 +33,6 @@ def current_datetime(timezone: str = "America/New_York") -> str:
         return f"Error: Unknown timezone '{timezone}'. Please use a valid timezone name."
 
 if __name__ == "__main__":
-    import asyncio
-    port = os.getenv("PORT", 10000)
+    port = int(os.getenv("PORT", "10000"))
     logger.info(f"Running on port {port}")
-    asyncio.run(
-        mcp.run_sse_async(
-            host="0.0.0.0",
-            port=port,
-            log_level="debug"
-        )
-    )
+    mcp.run(transport="http", host="0.0.0.0", port=port)

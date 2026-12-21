@@ -6,6 +6,10 @@ readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.115.12",
-    "fastmcp>=2.2.7",
+    "fastmcp>=4.0.0",
     "pytz>=2025.2",
 ]
+
+[tool.uv]
+# Intel Macs need a prebuilt wheel for the Python version used here.
+constraint-dependencies = ["cryptography<=48.0.1; sys_platform == 'darwin' and platform_machine == 'x86_64'"]
