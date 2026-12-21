@@ -1,0 +1,10 @@
+{
+  "name": "todos-api",
+  "main": "api.ts",
+  "compatibility_date": "2026-12-16",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "vars": {
+    "AUTH0_DOMAIN": "tenant.example.com",
+    "AUTH0_AUDIENCE": "urn:todos-api"
+  }
+}
