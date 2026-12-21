@@ -1,12 +1,12 @@
-# Mini Pokédex Lite - FastMCP 2.0 Async Resources Demo
+# Mini Pokédex Lite - FastMCP 4 Async Resources Demo
 
-A simple yet comprehensive example demonstrating **async MCP Resources** using FastMCP 2.0 and the Pokémon API.
+A simple yet comprehensive example demonstrating **async MCP Resources** using FastMCP 4 and the Pokémon API.
 
 ## 🎯 What This Demo Teaches
 
 This project demonstrates key MCP concepts using the **KISS principle** with modern async patterns:
 
-- **Async Static Resources** - Fixed data endpoints (`poke://starters`, `poke://info`)
+- **Async Static Resources** - Fixed endpoint (`poke://starters`)
 - **Async Dynamic Resource Templates** - Parameterized URIs (`poke://pokemon/{id}`, `poke://types/{type}`)
 - **Async External API Integration** - Non-blocking HTTP requests with `httpx`
 - **Error Handling** - Proper `ResourceError` usage in async context
@@ -46,7 +46,6 @@ The server runs on **stdio** and waits for MCP client connections.
 | `poke://starters` | List the 3 starter Pokémon | Static async data |
 | `poke://pokemon/{id}` | Get any Pokémon by ID/name | `poke://pokemon/25` |
 | `poke://types/{type}` | Get Pokémon by type (first 10) | `poke://types/fire` |
-| `poke://info` | API information & usage | Static metadata |
 
 ## 🔍 Example Usage
 
@@ -112,7 +111,7 @@ mcp-inspector python main.py
 
 ## 🏗️ Code Structure
 
-### FastMCP 2.0 Async Features Used
+### FastMCP 4 Async Features Used
 
 ```python
 import httpx
