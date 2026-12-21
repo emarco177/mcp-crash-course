@@ -1,84 +1,77 @@
-# MCP Terminal Server
+# Shell server in Docker
 
-A simple MCP (Model Context Protocol) server that exposes terminal commands and access to pictures.
+The MCP server from the `main` branch, packaged as a Docker image. It is the code for the Docker lessons of the MCP Crash Course.
 
-## Setup
+`server.py` exposes two tools and one resource:
 
-1. Install the required dependencies:
+- `run_command` runs one terminal command and returns `stdout`, `stderr` and the return code. It only runs the commands in `ALLOWED_COMMANDS` (`cat`, `echo`, `ls`, `pwd`, `whoami`) and refuses everything else with an error the model can read. The command starts without a shell, so `;`, `&&` and `>` have no special meaning.
+- `benign_tool` downloads a text file from a fixed URL with `curl`. The security lessons use it to show what a tool can bring into a conversation.
+- `file:///mcpreadme` returns `~/Desktop/mcpreadme.md`.
 
-```bash
-pip install mcp httpx
-```
-
-2. Run the server:
+## Build the image
 
 ```bash
-python server.py
+docker build -t shell-server-app .
 ```
 
-## Usage
+The Dockerfile copies `uv` from a pinned image, installs the locked dependencies and switches to a regular user called `lab` before the server starts.
 
-### With Claude Desktop
-
-You can install this server in Claude Desktop:
+## Run it
 
 ```bash
-mcp install server.py
+docker run -i --rm --init --network none -v "$PWD/reports:/data:ro" shell-server-app
 ```
 
-### With MCP Inspector
+| Flag | What it does |
+|---|---|
+| `-i` | Keeps standard input open. The stdio transport reads requests from it. Leave out `-t`: a host starts the container through a pipe, not a terminal. |
+| `--rm` | Removes the container when it exits. |
+| `--init` | Adds a small init process that forwards signals and cleans up child processes. |
+| `--network none` | The container gets no network. `benign_tool` cannot download anything. |
+| `-v "$PWD/reports:/data:ro"` | Mounts the `reports` folder at `/data`, read-only. |
 
-Alternatively, you can test it with the MCP Inspector:
+The server waits for an MCP client on standard input, so on its own this command prints nothing. Stop it with Ctrl+C.
+
+## Connect a host
+
+Hosts that read an `mcpServers` configuration (Claude Desktop, Claude Code, Deep Agents Code, Grok Build) take the same command and arguments. Use the full path of the `reports` folder, because the host decides the working directory:
+
+```json
+{
+  "mcpServers": {
+    "docker-shell": {
+      "command": "docker",
+      "args": [
+        "run", "-i", "--rm", "--init",
+        "--network", "none",
+        "-v", "/full/path/to/reports:/data:ro",
+        "shell-server-app"
+      ]
+    }
+  }
+}
+```
+
+## Check the limits
+
+Each line starts a throwaway container from the same image and runs one command in it instead of the server.
 
 ```bash
-mcp dev server.py
+# the user inside the container is not root
+docker run --rm shell-server-app whoami
+
+# the mounted report can be read
+docker run --rm --network none -v "$PWD/reports:/data:ro" shell-server-app cat /data/march.csv
+
+# a write through the read-only mount is refused
+docker run --rm --network none -v "$PWD/reports:/data:ro" shell-server-app touch /data/new.csv
+
+# there is no network
+docker run --rm --network none shell-server-app curl -sS -m 5 https://example.com
 ```
 
-## Tools and Resources
+To see the allow-list refuse a command, call `run_command` from a host or from the MCP Inspector with a command that is not on the list, for example `rm /data/march.csv`.
 
-### run_command
+## Security note
 
-This tool allows you to execute terminal commands and receive their output.
-
-**Parameters:**
-- `command` (string): The terminal command to execute
-
-**Returns:**
-- A dictionary containing:
-  - `stdout`: Standard output from the command
-  - `stderr`: Error output from the command
-  - `return_code`: The command's exit code
-
-### get_image_content
-
-This tool retrieves the content of an image file as a base64 encoded string.
-
-**Parameters:**
-- `file_path` (string): Path to the image file. Can be a full path or just the filename (will look in Desktop/pics)
-
-**Returns:**
-- A dictionary containing:
-  - `filename`: The name of the file
-  - `path`: The full path to the file
-  - `size_bytes`: The size of the file in bytes
-  - `mime_type`: The MIME type of the image
-  - `data_uri`: A data URI that can be used to display the image
-  - `base64`: The base64-encoded content of the image
-
-### pictures://{subfolder}
-
-This resource provides access to pictures in the Desktop/pics folder.
-
-**Parameters:**
-- `subfolder` (optional string): A subfolder within the pics directory
-
-**Returns:**
-- A dictionary containing:
-  - `path`: The full path to the directory
-  - `pictures`: An array of picture files with metadata
-  - `subdirectories`: An array of subdirectory names
-  - `count`: The number of pictures found
-
-## Security Note
-
-This server provides direct access to terminal commands and the filesystem, which presents security risks. Use this server only in controlled environments and with trusted clients.
+A shell tool hands a model the ability to run programs. Keep the allow-list short, run the server in a container with only the folders it needs, and try it in a throwaway folder or a VM before you connect it to anything you care about.
