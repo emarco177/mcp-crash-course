@@ -8,3 +8,7 @@ dependencies = [
     "fastmcp>=4.0.0",
     "httpx>=0.28.1",
 ]
+
+[tool.uv]
+# Intel Macs need a prebuilt wheel for the Python version used here.
+constraint-dependencies = ["cryptography<=48.0.1; sys_platform == 'darwin' and platform_machine == 'x86_64'"]

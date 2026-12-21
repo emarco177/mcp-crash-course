@@ -138,5 +138,8 @@ async def get_pokemon_by_type(type_name: str) -> dict:
 
 
 if __name__ == "__main__":
-    print("Mini Pokédex Lite on stdio. Try poke://starters", file=sys.stderr)
-    app.run(transport="stdio")
+    # Lessons 54 and 55 connect over Streamable HTTP. For a host that starts the
+    # server itself, change the transport to "stdio"; the banner goes to standard
+    # error so it never mixes with protocol messages.
+    print("Mini Pokédex Lite on Streamable HTTP. Try poke://starters", file=sys.stderr)
+    app.run(transport="http")

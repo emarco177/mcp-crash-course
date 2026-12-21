@@ -37,7 +37,7 @@ uv sync
 python main.py
 ```
 
-The server runs on **stdio** and waits for MCP client connections.
+The server runs over **Streamable HTTP** at `http://127.0.0.1:8000/mcp`, as lessons 54 and 55 use it. For a host that starts the server itself, change the transport in `main.py` to `"stdio"`.
 
 ## 📚 Available Resources
 
