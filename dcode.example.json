@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "todos": {
+      "type": "http",
+      "url": "https://todos-mcp.YOUR-SUBDOMAIN.workers.dev/mcp",
+      "auth": "oauth"
+    }
+  }
+}
