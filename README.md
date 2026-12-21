@@ -2,6 +2,8 @@
 
 Start with an empty directory and Node 22.23 or newer. Run `npm init -y` and use the dependency versions in package.json. If you downloaded a checkpoint, run `npm ci`. Stay in this directory throughout. Each auth tag is a checkpoint you can compare on GitHub.
 
+Keep the `overrides` entry in package.json when starting from scratch. Agents 0.37.1 declares MCP Server 2.4.0 as an optional peer. The override makes Agents use the same 2.6.0 server as this project so that `npm ci` can resolve the dependency tree.
+
 Draw two arrows. Your client calls Todos MCP at /mcp with a Worker-issued credential. The tools call todos-api with a different credential issued by Auth0. The first arrow uses Streamable HTTP. The second arrow uses ordinary JSON requests.
 
 Never commit local values. Keep credentials private.
