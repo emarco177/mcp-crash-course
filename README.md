@@ -6,6 +6,53 @@ Draw two arrows. Your client calls Todos MCP at /mcp with a Worker-issued creden
 
 Never commit local values. Keep credentials private.
 
+## Setup checklist
+
+A free Auth0 account and a free Cloudflare account are enough for every lesson. Tick each line once. The sections below explain the values.
+
+**Your machine**
+
+- [ ] Node 22.23 or newer and npm. Check with `node -v`.
+- [ ] `curl`, plus `jq` if you want formatted JSON from the checks.
+- [ ] `git clone -b project/remote-mcp-auth https://github.com/emarco177/mcp-crash-course.git todos-mcp`, then `cd todos-mcp` and `npm ci`.
+
+**Auth0, free plan**
+
+- [ ] Sign up at [auth0.com](https://auth0.com/signup) and write down the tenant domain, for example `your-tenant.us.auth0.com`.
+- [ ] Applications → Create Application → **Regular Web Application**.
+- [ ] In the application, Credentials → Authentication Method → **Client Secret (Post)**.
+- [ ] In the application, Settings → Allowed Callback URLs → `http://localhost:8787/callback`. Add the deployed `https://…/callback` address when you reach the deploy section.
+- [ ] Applications → APIs → Create API with an unused identifier such as `urn:todos-api` and signing algorithm **RS256**.
+- [ ] In the API, Permissions → add `read:todos` and `read:billing`.
+- [ ] In the API, Settings → turn on **Enable RBAC**.
+- [ ] In the API, Application Access → set **User-delegated Access** to Authorized for your application and select both permissions. Leave **Client Access** unauthorized.
+- [ ] Authentication → Database → open the connection → Applications → enable it for your application.
+- [ ] User Management → Users → Create User. Open the user → Permissions → Assign Permissions → your API → `read:todos` only.
+- [ ] Put the tenant domain and API identifier in `api.jsonc` and `mcp.jsonc`, the application's client ID in `mcp.jsonc`, and the client secret in a private `.dev.vars` copied from `.dev.vars.example`.
+
+**Cloudflare, free plan**
+
+- [ ] Sign up at [dash.cloudflare.com](https://dash.cloudflare.com/sign-up). The Workers Free plan covers both Workers and the KV namespace.
+- [ ] `npx wrangler login`, approve in the browser, then `npx wrangler whoami` to confirm the account.
+- [ ] Open Workers & Pages once in the dashboard so the account has a `workers.dev` subdomain.
+- [ ] `npx wrangler kv namespace create todos-grants`. Copy the `id` it prints into `mcp.local.jsonc` on the `OAUTH_KV` binding: `"kv_namespaces": [{ "binding": "OAUTH_KV", "id": "PASTE-THE-ID" }]`.
+- [ ] Continue with [Deploy to your free Workers account](#deploy-to-your-free-workers-account).
+
+## TypeScript in this lab
+
+Six idioms cover everything in `api.ts`, `mcp.ts` and `tools.ts`. Each one has a Python counterpart.
+
+| In the lab | What it does | In Python |
+| --- | --- | --- |
+| `new Hono<{ Bindings: Bindings }>()` | A type argument in angle brackets | `list[str]`, `dict[str, int]` |
+| `ReturnType<typeof createRemoteJWKSet> \| undefined` | The type a function returns, or nothing yet | `KeySet \| None` |
+| `keys ??= createRemoteJWKSet(…)` | Assign only while the variable is empty | `if keys is None: keys = …` |
+| `c.req.header('Authorization') ?? ''` and `…?.[1]` | A default for a missing value, and a lookup that stops at a missing value | `header or ''`, `m[1] if m else None` |
+| `env as unknown as Bindings` | Tell the type checker which type to assume | `typing.cast(Bindings, env)` |
+| `'hono/handler'`, `'agents/mcp/server'`, `'cloudflare:workers'` | Import from a module inside a package, or from the runtime | `from package.module import name` |
+
+`npm ci` installs the locked versions, like `pip install -r requirements.txt`. `npm run check` runs the type checker.
+
 ## Auth0
 
 Create a fresh Regular Web Application and an RS256 custom API. Pick an unused identifier such as `urn:todos-api`. Define `read:todos` and `read:billing`, enable RBAC and allow this application to request both permissions under the API's access policy. Use a database connection enabled for this app. Create a lab user with only `read:todos`. Use client secret POST for the application token endpoint. Allow these exact callbacks, substituting your actual Worker origin.
@@ -29,7 +76,7 @@ curl http://localhost:8787/.well-known/oauth-protected-resource/mcp
 curl http://localhost:8787/.well-known/oauth-authorization-server
 ```
 
-Read the challenge first. Follow its metadata pointer and check the issuer. Prefer preconfigured registration, then a client ID metadata document. Dynamic registration at /register is a compatibility fallback. Send the complete /mcp resource in both authorization and token requests. The single-resource library can infer a missing value. It rejects a different target.
+Read the challenge first. Follow its metadata pointer and check the issuer. Prefer preconfigured registration, then a client ID metadata document. Dynamic registration at /register is a compatibility fallback. In this lab /register is open to any client so that Inspector and Deep Agents Code can register themselves. On a server you keep, close it by removing `clientRegistrationEndpoint` from the provider options in mcp.ts. Send the complete /mcp resource in both authorization and token requests. The single-resource library can infer a missing value. It rejects a different target.
 
 ## Sign in
 
@@ -107,6 +154,36 @@ Keep callback queries, cookies, bearer tokens and raw logs private. Keep observa
 
 ## Deep Agents Code
 
-Copy dcode.example.json to dcode.local.json. Replace the example URL with your verified endpoint. Run `dcode mcp login todos --mcp-config dcode.local.json` privately and approve the request you started. Use the same configuration when starting the host. Try asking it to list your todos. Never paste the API credential into a host.
+1. Copy `dcode.example.json` to `dcode.local.json` and replace the example URL with your verified endpoint ending in `/mcp`.
+2. Ask which servers still need a login. Expect `todos` in the list.
+
+   ```sh
+   dcode mcp login --mcp-config dcode.local.json
+   ```
+3. Log in to that server. Your browser opens the Todos MCP consent page. Check that the client is `deepagents-code` and the redirect host is `localhost`, approve and sign in as the lab user. Keep the printed address private.
+
+   ```sh
+   dcode mcp login todos --mcp-config dcode.local.json
+   ```
+
+   Expect `Logged in to MCP server 'todos'.`
+4. Start the host with the same configuration and type `/mcp`. Expect one server and three tools: `todos_list-todos`, `todos_read-billing` and `todos_who-am-i`. The host puts the configuration key and an underscore in front of each registered name.
+
+   ```sh
+   dcode --mcp-config dcode.local.json
+   ```
+5. Ask `list my todos` and approve the call. Expect **Book a train**.
+6. Ask `what is my billing balance?` and approve the call. With only `read:todos` on the lab user, expect `insufficient_scope` for `read:billing`. The API returned 403 and the tool reported the refusal.
+
+The grant lasts ten minutes. When the host reports that `todos` needs authentication, run the login command again. Never paste the API credential into a host.
+
+## Clean up
+
+When you finish the lab, remove what you created.
+
+- [ ] Delete both Workers: `npx wrangler delete -c mcp.local.jsonc` and `npx wrangler delete -c api.local.jsonc`.
+- [ ] Delete the KV namespace and the grants stored in it: `npx wrangler kv namespace delete --namespace-id YOUR-NAMESPACE-ID`.
+- [ ] In Auth0, remove the deployed `/callback` address from the application, or delete the application, the API and the lab user.
+- [ ] Delete your private files: `.dev.vars`, `api.local.jsonc`, `mcp.local.jsonc` and `dcode.local.json`.
 
 [Cloudflare reference](https://github.com/cloudflare/ai/tree/34a8f4c00c0871883215a7114e9a7f3e7747ee1b/demos/remote-mcp-auth0) · [MCP authorization](https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/authorization) · [Auth0 RBAC](https://auth0.com/docs/manage-users/access-control/configure-core-rbac/enable-role-based-access-control-for-apis)
