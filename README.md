@@ -2,6 +2,8 @@
 
 **Before Lesson 2**, set up your model provider’s API key for Deep Agents Code (`dcode`). You’ll use it again in Lesson 7. The videos use OpenAI. Model calls may cost money.
 
+On Intel Macs, this branch’s lock selects cryptography 51.0.1, which has no macOS x86_64 wheel. A source build may require Rust, OpenSSL and the Xcode command line tools.
+
 ## Setup · Lesson 3
 
 Clone once. Stay in this folder for the whole section. If you already have the setup branch open, just run `uv sync --locked`.
