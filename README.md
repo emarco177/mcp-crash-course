@@ -18,12 +18,12 @@ Run `uv run python main.py`. The client starts the math server over stdio,
 prints `add` and `multiply`, then asks the agent to calculate `54 + 2 * 3` (60).
 
 The optional weather demo runs with `uv run python servers/weather_server.py`
-at `http://127.0.0.1:8000/sse`. It returns a fixed example. The math client
+at `http://127.0.0.1:8000/mcp`. It returns a fixed example. The math client
 does not connect to it. Stop the server with Ctrl+C.
 
 ## What changed since the video?
 
-- The lockfile uses LangChain 1.7.0 with the MCP extra, LangGraph 1.3.5,
+- The lockfile uses LangChain 1.7.1 with the MCP extra, LangGraph 1.3.5,
   langchain-openai 1.8.11 and MCP 2.4.0. Use `uv sync` to install these versions.
 - The old adapter 0.0.7 returned a list from `get_tools()`. Starting in 0.1,
   `MultiServerMCPClient` used `await client.get_tools()` without a context manager
@@ -35,6 +35,4 @@ does not connect to it. Stop the server with Ctrl+C.
   The math script path comes from `__file__`, so you can keep the repo anywhere.
 - `langchain.agents.create_agent` replaces `create_react_agent`, and MCP 2 calls
   the server class `MCPServer` instead of `FastMCP`.
-- Weather still uses SSE for the video. For new servers, the
-  [MCP specification](https://modelcontextprotocol.io/specification/latest/basic/transports)
-  recommends Streamable HTTP.
+- Weather uses Streamable HTTP at `/mcp`.
