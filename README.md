@@ -26,8 +26,8 @@ Simply check out the branch for the topic you want to learn and walk through the
 
 Here are the topics currently available:
 
-*   `project/sse`: Learn how to implement Server-Sent Events (SSE) with MCP.
-*   `project/langchain-mcp-adapters`: Explore integrating MCP with LangChain adapters.
+*   `project/mcp-docs-lab`: The MCP quickstart. Build a FastMCP server that searches the MCP docs, test it with MCP Inspector, write a Python client, connect a LangChain agent, and serve it over Streamable HTTP. One commit per lesson, with a `quickstart-*` tag for each.
+*   `project/remote-mcp-auth`: Add sign-in to a remote MCP server with Auth0 and Cloudflare Workers, over Streamable HTTP. One commit per lesson, with an `auth-*` tag for each.
 *   `project/docker-mcp`: Understand how to containerize your MCP applications using Docker.
 *   `project/prompts`: Learn how to implement and work with MCP Prompts, featuring FastMCP 2.0.
 
@@ -51,8 +51,8 @@ Before you start, make sure you have the following installed:
     ```
 2.  **Choose a topic and check out the branch:**
     ```bash
-    # Example for the SSE topic
-    git checkout project/sse
+    # Example for the MCP quickstart
+    git checkout project/mcp-docs-lab
     ```
 3.  **Follow the commits:** Use `git log --oneline --reverse` to see the chronological list of commits for the branch. Then, use `git checkout <commit_hash>` or your Git client to step through the history and learn.
 
