@@ -1,5 +1,5 @@
 """
-Mini Pokédex Lite - FastMCP 2.0 Resources Demo (Async Version)
+Mini Pokédex Lite - FastMCP 4 Resources Demo (Async Version)
 
 This demo teaches MCP resources by providing a simple Pokédex interface.
 It demonstrates:
@@ -18,6 +18,8 @@ MCP Resources provided:
 - poke://pokemon/7 (Squirtle)
 - poke://pokemon/{id} (Any Pokémon by ID)
 """
+
+import sys
 
 import httpx
 from fastmcp import FastMCP
@@ -136,12 +138,8 @@ async def get_pokemon_by_type(type_name: str) -> dict:
 
 
 if __name__ == "__main__":
-    """Run the MCP server."""
-    print("🔥 Starting Mini Pokédex Lite MCP Server (Async)...")
-    print("📡 Server running on stdio - connect with your MCP client!")
-    print("🎯 Try these resources:")
-    print("   • poke://starters")
-    print("   • poke://pokemon/1")
-    print("   • poke://pokemon/pikachu")
-    print("   • poke://types/fire")
+    # Lessons 54 and 55 connect over Streamable HTTP. For a host that starts the
+    # server itself, change the transport to "stdio"; the banner goes to standard
+    # error so it never mixes with protocol messages.
+    print("Mini Pokédex Lite on Streamable HTTP. Try poke://starters", file=sys.stderr)
     app.run(transport="http")
