@@ -187,3 +187,27 @@ When you finish the lab, remove what you created.
 - [ ] Delete your private files: `.dev.vars`, `api.local.jsonc`, `mcp.local.jsonc` and `dcode.local.json`.
 
 [Cloudflare reference](https://github.com/cloudflare/ai/tree/34a8f4c00c0871883215a7114e9a7f3e7747ee1b/demos/remote-mcp-auth0) · [MCP authorization](https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/authorization) · [Auth0 RBAC](https://auth0.com/docs/manage-users/access-control/configure-core-rbac/enable-role-based-access-control-for-apis)
+
+## Local checks
+
+Use the branch checkout for these checks. Keep the sample configuration in place. Run each command from the project folder after `npm ci`. These exercises need no Auth0 sign-in.
+
+**Billing.** In a separate terminal run `node scope-check.mjs`. This loopback-only fixture calls the API from `api.ts`. It creates a temporary test issuer in memory and handles its public key request locally. Only this fixture understands the test header. Never deploy it or add this header to the Worker.
+
+```sh
+curl -i http://127.0.0.1:8790/billing
+curl -i -H 'X-Test-User: todos' http://127.0.0.1:8790/billing
+```
+
+The first call has no credential (401). The second has a signed test credential with only `read:todos` (403). Look for `read:billing` in the challenge. Stop the fixture with Ctrl+C.
+
+**Consent.** Start `npm run mcp`. From another terminal run `node consent-check.mjs` and open `http://127.0.0.1:8791` on the same computer. The helper opens one local authorization request. Check the client, loopback address and scope, then close the tab. Keep the address bar private.
+
+**Redirect.** Leave the local MCP Worker running.
+
+```sh
+node discovery.mjs
+node --test redirect-check.mjs
+```
+
+The test registers a local client and submits Allow. It checks the 302 status, callback and separate S256 challenge without visiting the sign-in service. Stop the local Worker with Ctrl+C.
