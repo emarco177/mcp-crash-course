@@ -1,3 +1,4 @@
+import { tools } from './tools'
 import { authorizationErrorRedirect, AuthorizationError, OAuthProvider, insufficientScope, type OAuthHelpers, type OAuthResourceContext } from '@cloudflare/workers-oauth-provider'
 import { page } from './consent'
 import { Hono } from 'hono'
@@ -95,9 +96,9 @@ export default new OAuthProvider<Bindings>({
   apiRoute: '/mcp',
   apiHandler: {
     async fetch(request, bindings, ctx) {
-      const { auth } = ctx as OAuthResourceContext<unknown>
+      const { auth, props } = ctx as OAuthResourceContext<{ apiToken: string }>
       if (!auth.scope.includes(scope)) return insufficientScope(auth, [scope])
-      return new Response('Tools pending', { status: 501 })
+      return tools(bindings.API_BASE_URL, props.apiToken)(request, bindings, ctx)
     }
   },
   defaultHandler: login,
