@@ -51,3 +51,9 @@ node discovery.mjs https://todos-mcp.YOUR-SUBDOMAIN.workers.dev/mcp
 ```
 
 Use the resulting address in Inspector. Repeat the permission experiment with a fresh login at each boundary. Never expose callback queries, cookies, bearer values, or raw logs. Keep observability disabled for this lab. Before broader use, restrict client onboarding, rate-limit registration, review access policies and implement revocation and expiry handling for both credentials.
+
+## Deep Agents Code
+
+Copy dcode.example.json to dcode.local.json. Replace the example URL with your verified endpoint. Run `dcode mcp login todos --mcp-config dcode.local.json` privately and approve the request you started. Use the same configuration when starting the host. Try asking it to list your todos. Never paste the API credential into a host.
+
+[Cloudflare reference](https://github.com/cloudflare/ai/tree/34a8f4c00c0871883215a7114e9a7f3e7747ee1b/demos/remote-mcp-auth0) · [MCP authorization](https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/authorization) · [Auth0 RBAC](https://auth0.com/docs/manage-users/access-control/configure-core-rbac/enable-role-based-access-control-for-apis)
