@@ -34,3 +34,7 @@ Read the challenge first. Follow its metadata pointer and check the issuer. Pref
 ## Sign in
 
 Approve only a client and destination you recognize. Each side has its own code, state and S256 proof. Auth0 sends the browser to /callback. The API verifies the Auth0 access token at /me before the provider issues the client a separate code. No refresh flow in this exercise. Sign in again after ten minutes or if the API credential expires earlier.
+
+## Try the tools
+
+Run `npm run check`. Start Inspector with `npm run inspect -- --cli http://localhost:8787/mcp --transport http --method tools/list`. Keep its private output off screen. Follow the browser prompt. Repeat the command with `--method tools/call --tool-name list-todos` in place of `--method tools/list`. Try who-am-i privately and read-billing. Expect an insufficient_scope tool error for billing. Grant the same user read:billing, repeat with `--relogin`, and check the USD balance. The API's 403 is inside a tool result at the client boundary.
