@@ -14,3 +14,7 @@ Create a fresh Regular Web Application and an RS256 custom API. Pick an unused i
 - https://todos-mcp.YOUR-SUBDOMAIN.workers.dev/callback
 
 Enter the tenant hostname without a scheme and the API identifier in api.jsonc. Use the same values in mcp.jsonc when you create it. Store the app secret privately in .dev.vars using the example. Run local commands only on your own machine.
+
+## Run the API
+
+Run `npm run api` in a fresh terminal. Try `curl -i http://localhost:8788/me`. Expect 401 until a user signs in. The subject identifies the signed-in account. The records in this lab are fixtures.
