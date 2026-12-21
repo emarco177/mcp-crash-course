@@ -26,4 +26,19 @@ api.use('*', async (c, next) => {
 })
 
 api.get('/me', c => c.json({ subject: c.get('subject') }))
+
+import { createMiddleware } from 'hono/factory'
+
+function needs(scope: string) {
+  return createMiddleware<{ Variables: { scopes: string[] } }>(async (c, next) => {
+    if (!c.get('scopes').includes(scope)) {
+      c.header('WWW-Authenticate', `Bearer error="insufficient_scope", scope="${scope}"`)
+      return c.json({ error: 'insufficient_scope', scope }, 403)
+    }
+    await next()
+  })
+}
+
+api.get('/todos', needs('read:todos'), c => c.json([{ title: 'Book a train', done: false }]))
+api.get('/billing', needs('read:billing'), c => c.json({ currency: 'USD', balance: 12 }))
 export default api
