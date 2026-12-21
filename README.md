@@ -18,3 +18,15 @@ Enter the tenant hostname without a scheme and the API identifier in api.jsonc. 
 ## Run the API
 
 Run `npm run api` in a fresh terminal. Try `curl -i http://localhost:8788/me`. Expect 401 until a user signs in. The subject identifies the signed-in account. The records in this lab are fixtures.
+
+## Discover the server
+
+Set the client ID and matching domain and audience. Run `npm run mcp` beside the API. Use localhost consistently. Local KV is simulated. Run these from another terminal.
+
+```sh
+curl -i -X POST http://localhost:8787/mcp
+curl http://localhost:8787/.well-known/oauth-protected-resource/mcp
+curl http://localhost:8787/.well-known/oauth-authorization-server
+```
+
+Read the challenge first. Follow its metadata pointer and check the issuer. Prefer preconfigured registration, then a client ID metadata document. Dynamic registration at /register is a compatibility fallback. Send the complete /mcp resource in both authorization and token requests. The single-resource library can infer a missing value. It rejects a different target.
