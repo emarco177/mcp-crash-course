@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TODO List</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23107048'/><path d='M8 17l5 5L24 10' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <span class="logo">✓</span><strong>TODO List</strong>
+    <div id="account" hidden>
+      <img id="photo" alt=""><span id="name"></span>
+      <button id="logout" class="quiet">Sign out</button>
+    </div>
+  </header>
+
+  <main id="welcome" hidden>
+    <h1>Your tasks, in one place</h1>
+    <p>Sign in to see your list.</p>
+    <button id="login">Continue with Google</button>
+  </main>
+
+  <main id="app" hidden>
+    <h1>My tasks <small id="count"></small></h1>
+    <form id="add">
+      <input id="title" placeholder="What do you need to do?" aria-label="New task" maxlength="200" autocomplete="off">
+      <button>Add</button>
+    </form>
+    <p id="message" role="status"></p>
+    <ul id="list"></ul>
+    <details>
+      <summary>What’s inside my access token?</summary>
+      <dl id="claims"></dl>
+    </details>
+  </main>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

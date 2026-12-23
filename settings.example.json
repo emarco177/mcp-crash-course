@@ -1,0 +1,10 @@
+{
+  "prefix": "my-todo",
+  "tenant": "your-tenant.us.auth0.com",
+  "audience": "https://todo-list-api",
+  "webAppId": "client ID of TODO Web App",
+  "mcpAppId": "client ID of TODO MCP Server",
+  "subdomain": "for lesson 5",
+  "database": "for lesson 5",
+  "namespace": "for lesson 7"
+}

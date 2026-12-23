@@ -1,0 +1,9 @@
+node_modules/
+.wrangler/
+.runtime/
+.dev.vars*
+.env*
+*.local.json
+*.local.jsonc
+*.log
+web/auth0.js

@@ -1,0 +1,30 @@
+{
+  "name": "todo-app-with-mcp",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.20"
+  },
+  "scripts": {
+    "check": "tsc",
+    "app": "node tools/start.mjs app",
+    "dev": "node tools/start.mjs",
+    "setup": "node tools/setup.mjs",
+    "test": "node tools/test.mjs"
+  },
+  "dependencies": {
+    "@auth0/auth0-spa-js": "2.32.0",
+    "@cloudflare/workers-oauth-provider": "1.5.0",
+    "@modelcontextprotocol/client": "2.6.0",
+    "@modelcontextprotocol/server": "2.6.0",
+    "agents": "0.38.1",
+    "hono": "5.0.5",
+    "jose": "6.3.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261217.1",
+    "typescript": "7.1.2",
+    "wrangler": "4.177.0"
+  }
+}
