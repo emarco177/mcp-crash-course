@@ -35,18 +35,25 @@ function createServer() {
 
 const handler = createMcpHandler(createServer)
 
+// Every request comes through here before it gets to a tool.
 export default new OAuthResourceServer<Config>({
+  // No token: answer 401, and tell the agent where to get one.
   resourceMetadata: {
     resource: cfg.RESOURCE,
     authorization_servers: [cfg.ISSUER]
   },
   requiredScopes: ["mcp:connect"],
+
+  // 1. Authentication: is this token good? If not, 401.
   validateToken: env => env.AUTH_SERVER.validateToken,
+
   handler: {
     fetch(request, env, ctx) {
+      // 2. Authorization: may this agent come in? If not, 403.
       if (!ctx.auth.scope.includes("mcp:connect")) {
         return insufficientScope(ctx.auth, ["mcp:connect"])
       }
+      // Both checks passed. Run the tool.
       return handler(request, env, ctx)
     }
   }
